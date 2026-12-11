@@ -27,3 +27,7 @@ overrides:
   minimatch: 11.0.12
   # css-what chain via astro svgo (patched >=8.1.0)
   'svgo>css-what': 8.1.0
+  # css-select is the direct parent of css-what in the astro>svgo chain
+  'css-select>css-what': 8.1.0
+  # undici 7 chain via wrangler>miniflare (patched >=7.30.1, same major 7)
+  'miniflare>undici': 7.30.5
