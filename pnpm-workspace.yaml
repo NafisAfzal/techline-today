@@ -9,6 +9,29 @@ patchedDependencies:
   http-cache-semantics@4.3.0: patches/http-cache-semantics@4.3.0.patch
 overrides:
   # GHSA-698v-4r3x-3vcv: use the patched Vite 8 release across Astro and Vitest.
-  vite: 8.3.3
+  vite: 8.4.2
   # GHSA-wq5f-xc86-pv6w: this pinned Miniflare version otherwise locks vulnerable sharp.
   'miniflare@5.20261001.0-alpha>sharp': 0.35.5
+  # nafis security (non-breaking patches within existing majors):
+  # cross-spawn critical GHSA-ghv9-86vm-4v8m chain via eslint
+  cross-spawn: 8.0.0
+  # zod high GHSA-mrhx-c7xc-m3w5 via lighthouse/@astrojs/sitemap
+  zod: 4.6.7
+  # fast-uri low chain via lighthouse ajv
+  fast-uri: 4.2.4
+  # ws high via lighthouse puppeteer-core (8.x range)
+  ws: 8.23.2
+  # undici 8.x chain via astro unifont (pnpm selector syntax: parent>child)
+  'unifont>undici': 8.14.1
+  # minimatch chain via eslint (patched >=11.0.8 for the 11 line)
+  minimatch: 11.0.12
+  # css-what chain via astro svgo (patched >=8.1.0)
+  'svgo>css-what': 8.1.0
+  # css-select is the direct parent of css-what in the astro>svgo chain
+  'css-select>css-what': 8.1.0
+  # undici 7 chain via wrangler>miniflare (patched >=7.30.1, same major 7)
+  'miniflare>undici': 7.30.5
+  # astro check peer pairing: @astrojs/check@0.9.10/@astrojs/astro2tsx@0.1.2 resolve
+  # @emnapi/runtime@2.0.0-beta.3 on nafis (crashes: bridge.setLastError is not a function);
+  # main paired @emnapi/runtime@1.11.3 and CI astro check passed. Restore that pairing.
+  '@emnapi/runtime': 1.11.3

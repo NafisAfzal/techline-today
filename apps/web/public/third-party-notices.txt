@@ -3,7 +3,7 @@ Techline Today — third-party software notices
 These notices apply to bundled reader/search/style software and the included cache-policy patch. They do not license project-owned code, news, branding or screenshots. Build/test/native dependencies are not distributed in the static site.
 
 ========================================================================
-astro 7.3.5 — MIT
+astro 7.5.0 — MIT
 https://astro.build
 
 --- astro/LICENSE ---
