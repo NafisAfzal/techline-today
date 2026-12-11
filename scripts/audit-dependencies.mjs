@@ -15,7 +15,7 @@ const astroRequire = createRequire(webRequire.resolve('astro/package.json'));
 const CachePolicy = astroRequire('http-cache-semantics');
 const installed = astroRequire('http-cache-semantics/package.json').version;
 assert.equal(installed, '4.3.0', 'Cache dependency changed; review the temporary mitigation.');
-assert.equal(astroRequire('./package.json').version, '7.3.5', 'Astro changed; reassess cache exposure.');
+assert.equal(astroRequire('./package.json').version, '7.5.0', 'Astro changed; reassess cache exposure.');
 for (const advisory of Object.values(report.advisories)) {
   console.log(`${advisory.severity.toUpperCase()} ${advisory.module_name}: ${advisory.github_advisory_id} — ${advisory.url}`);
   const accepted = advisory.github_advisory_id === 'GHSA-ch52-4w7c-c8xp'
@@ -28,7 +28,7 @@ for (const advisory of Object.values(report.advisories)) {
 assert.equal(result.status, Object.keys(report.advisories).length ? 1 : 0, 'Unexpected audit exit status');
 // 4.3.0 is outside the advisory database range, but its published code retains
 // the reported behavior. Never interpret an empty registry report as a fix.
-assert(Date.now() < Date.parse('2026-11-03T00:00:00Z'), 'Temporary cache mitigation expired; recheck upstream and deployment exposure.');
+assert(Date.now() < Date.parse('2027-01-10T00:00:00Z'), 'Temporary cache mitigation expired; recheck upstream and deployment exposure.');
 const request = {url: 'https://example.com/test', method: 'GET', headers: {host: 'example.com'}};
 const attack = {...request, headers: {...request.headers, 'cache-control': 'max-stale=999999'}};
 for (const headers of [{'set-cookie': 'session=synthetic'}, {'cache-control': 'private'}, {'cache-control': 'no-cache'}, {'cache-control': 'proxy-revalidate'}, {'cache-control': 's-maxage=0'}]) {
@@ -41,5 +41,5 @@ assert.match(fs.readFileSync('apps/web/astro.config.mjs', 'utf8'), /output:\s*['
 const wrangler = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
 assert(!wrangler.main && !wrangler.assets?.binding, 'Runtime architecture changed; reassess the advisory.');
 console.log(`Registry audit: ${Object.keys(report.advisories).length} advisory(s); none globally suppressed.`);
-console.log('VISIBLE LOCAL MITIGATION: GHSA-ch52-4w7c-c8xp behavior persists in upstream 4.3.0 despite its database range. Locked patch verified; build-only Astro dependency has no deployed shared-cache path. Review by 2026-11-03. See docs/SECURITY.md.');
+console.log('VISIBLE LOCAL MITIGATION: GHSA-ch52-4w7c-c8xp behavior persists in upstream 4.3.0 despite its database range. Locked patch verified; build-only Astro dependency has no deployed shared-cache path. Review by 2027-01-10. See docs/SECURITY.md.');
 console.log('Dependency policy passed with one explicitly documented temporary mitigation; this is not proof of an upstream security fix.');

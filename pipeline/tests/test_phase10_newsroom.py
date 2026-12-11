@@ -88,7 +88,7 @@ def test_the_security_advisory_status_reflects_the_recorded_mitigation():
     assert advisory["id"] == "GHSA-ch52-4w7c-c8xp"
     assert advisory["mitigation_present"] is True
     assert advisory["patched_versions"] is None
-    assert advisory["reassessment_due"] == "2026-11-03"
+    assert advisory["reassessment_due"] == "2027-01-10"
 
 
 def test_a_missing_advisory_record_is_inconclusive(tmp_path):

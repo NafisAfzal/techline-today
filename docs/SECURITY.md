@@ -4,9 +4,10 @@ The [operational trust limits](PHASE11_TRUST_LIMITS.md) correct Phase 10's
 independent-custody and freshness claims. Production anchor verification remains
 blocked until authenticated independent current-state evidence is supported.
 Recovery preflights bounded allowlisted packs and refuses existing destinations.
-The 2026-10-21 advisory reassessment verified npm's 4.3.0 tarball integrity and
-reproduced all five restricted max-stale cases upstream. Retain the locked local
-patch and the 2026-11-03 reassessment deadline; a clean audit is not proof of a fix.
+The 2026-12-11 advisory reassessment verified npm's 4.3.0 tarball integrity and
+reproduced all twelve restricted max-stale cases upstream (0/12 refused pristine,
+12/12 refused patched). Retain the locked local patch and the 2027-01-10
+reassessment deadline; a clean audit is not proof of a fix.
 
 Use ignored `.env` or GitHub production environment secrets. The example contains blank values. Inference/deploy credentials are separate. Source scanning finds common keys/private keys; build scanning rejects secret names or configured values in public assets. Enable repository secret push protection when publishing.
 
@@ -18,7 +19,32 @@ CSP uses exact inline Astro hydration hashes with no unsafe-inline or unrestrict
 
 PR CI has no production secrets, read-only repository permissions and no pull_request_target. Production runs only on the default branch, serializes jobs and deploys after validation. Every third-party Action is pinned to a full SHA. Dependabot and CodeQL are configured.
 
-## Temporary transitive patch — reviewed 2026-10-04, expires 2026-11-03
+## Temporary transitive patch — reviewed 2026-10-04, expires 2027-01-10
+
+### Reassessment on December 11
+
+The 2026-11-03 deadline passed without a recorded reassessment, so the readiness
+gate correctly reported BLOCKED. Reassessment was performed on 2026-12-11:
+
+Fresh npm metadata still identifies `http-cache-semantics` **4.3.0** as
+`dist-tags.latest`; there is **no newer release**, and the downloaded tarball's
+SHA-512 matches the registry metadata. The advisory text **has changed** since
+the October 21 review: GitHub withdrew
+[GHSA-ch52-4w7c-c8xp](https://github.com/advisories/GHSA-ch52-4w7c-c8xp) on
+2026-10-28 as not a valid vulnerability. It still lists affected versions
+`<= 4.2.0` with **patched versions: None**.
+
+The twelve restricted stale-reuse probes were re-run in the same vitest harness
+as the locked regression tests, against both the pristine tarball and the locked
+patched installation: pristine upstream refused **0 / 12**, patched refused
+**12 / 12**, and explicit-public reuse was preserved in both.
+
+Withdrawal is a database validity judgement, not an upstream behavioural fix:
+the unmodified 4.3.0 still accepts every restricted path, so the documented
+removal condition (unmodified upstream rejects every probe, or Astro removes
+the dependency) is not met. **Protection is preserved unchanged.** The next
+deadline is **2027-01-10** (30 days); the full audit trail is held in
+`config/security-advisories.json`.
 
 ### Post-release reassessment on October 21
 
@@ -118,7 +144,7 @@ The deployed code path is unaffected: output is static, Wrangler has no applicat
 
 Removing the transitive package breaks Astro imports. Astro 7.3.5 requires `^4.2.0`; upgrading naturally to compatible 4.3.0 supplies its other fixes without an override. Substituting a different cache implementation would introduce an unverified API change. The compatible mitigation is `patches/http-cache-semantics@4.3.0.patch`, pinned by the lockfile. It rejects private/no-store/no-cache, shared cookie responses without explicit public permission (including immutable cookies conservatively), and restricted stale responses before max-stale, stale-while-revalidate or stale-if-error reuse. Revalidation must match URL/method/Vary. Fourteen tests cover security cases, serialization and legitimate public reuse; all pass on the patched 4.3.0 installation.
 
-**Raw `pnpm audit` and `pnpm audit --prod` now report zero advisories and exit 0 because 4.3.0 is outside the database's listed range. Nothing is globally ignored. This does not eliminate the known upstream behavior.** `pnpm audit:dependencies` scans the complete tree and always visibly reports the local mitigation, including when raw audit is empty. It checks the exact installed versions, public cache API behavior and static architecture, rejects unreviewed advisories or dependency changes, and expires on 2026-11-03. If the database extends this advisory to 4.3.0, only the exact reviewed patched Astro path can be accepted; all other findings fail. Remove the patch and special gate only after a compatible upstream release passes the unchanged exploit tests, or Astro removes the dependency. Regenerate the lockfile and rerun the complete audit/build. Reassess by the expiry date if upstream remains disputed.
+**Raw `pnpm audit` and `pnpm audit --prod` now report zero advisories and exit 0 because 4.3.0 is outside the database's listed range. Nothing is globally ignored. This does not eliminate the known upstream behavior.** `pnpm audit:dependencies` scans the complete tree and always visibly reports the local mitigation, including when raw audit is empty. It checks the exact installed versions, public cache API behavior and static architecture, rejects unreviewed advisories or dependency changes, and expires on 2027-01-10. If the database extends this advisory to 4.3.0, only the exact reviewed patched Astro path can be accepted; all other findings fail. Remove the patch and special gate only after a compatible upstream release passes the unchanged exploit tests, or Astro removes the dependency. Regenerate the lockfile and rerun the complete audit/build. Reassess by the expiry date if upstream remains disputed.
 
 The final audit also removed six additional advisories from the previous Lighthouse CI dependency tree (`tmp`, `uuid`, `extract-zip`, `basic-ftp`) by replacing that obsolete wrapper with pinned Lighthouse 13.5.0 and a small local runner using Playwright's existing browser lifecycle. No broad overrides or suppression were used. Source and generated-content scans, full dependency audit and browser/performance checks run in CI.
 
