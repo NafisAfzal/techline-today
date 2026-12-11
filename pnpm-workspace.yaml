@@ -31,3 +31,7 @@ overrides:
   'css-select>css-what': 8.1.0
   # undici 7 chain via wrangler>miniflare (patched >=7.30.1, same major 7)
   'miniflare>undici': 7.30.5
+  # astro check peer pairing: @astrojs/check@0.9.10/@astrojs/astro2tsx@0.1.2 resolve
+  # @emnapi/runtime@2.0.0-beta.3 on nafis (crashes: bridge.setLastError is not a function);
+  # main paired @emnapi/runtime@1.11.3 and CI astro check passed. Restore that pairing.
+  '@emnapi/runtime': 1.11.3
